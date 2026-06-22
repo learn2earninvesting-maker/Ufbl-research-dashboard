@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UFBL — United Foodbrands | Equity Research Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #F8F9FC;
+  --bg2: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #1A202C;
+  --text2: #4A5568;
+  --text3: #718096;
+  --navy: #0F1F3D;
+  --orange: #E8701A;
+  --green: #16A34A;
+  --red: #DC2626;
+  --amber: #D97706;
+  --blue: #1D4ED8;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  --nav-bg: #0F1F3D;
+  --nav-text: #FFFFFF;
+}
+[data-theme="dark"] {
+  --bg: #0F172A;
+  --bg2: #1E293B;
+  --border: #334155;
+  --text: #F1F5F9;
+  --text2: #CBD5E1;
+  --text3: #94A3B8;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  --nav-bg: #0F1F3D;
+  --nav-text: #F1F5F9;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.6;background:var(--bg);color:var(--text);transition:background .2s,color .2s;}
+.nav{position:sticky;top:0;z-index:100;background:var(--nav-bg);overflow-x:auto;white-space:nowrap;padding:0 8px;}
+.nav-inner{display:flex;align-items:center;gap:2px;padding:6px 0;}
+.nav button{background:transparent;border:none;color:rgba(255,255,255,.7);padding:8px 14px;font-size:13px;cursor:pointer;border-radius:6px;white-space:nowrap;transition:all .15s;}
+.nav button.active,.nav button:hover{background:rgba(232,112,26,.85);color:#fff;}
+.nav-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.toggle-btn{background:rgba(255,255,255,.15);border:none;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;}
+.tab-pane{display:none;padding:24px 16px;max-width:1200px;margin:0 auto;animation:fadeIn .2s ease;}
+.tab-pane.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px;box-shadow:var(--card-shadow);margin-bottom:16px;}
+.section-header{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--orange);border-left:4px solid var(--orange);border-bottom:1px solid var(--border);padding:6px 0 6px 10px;margin-bottom:16px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.kpi-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;box-shadow:var(--card-shadow);}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:4px;}
+.kpi-value{font-size:22px;font-weight:700;font-family:monospace;color:var(--text);}
+.kpi-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.kpi-spark{height:30px;margin-top:6px;}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.badge-high{background:#FEE2E2;color:#991B1B;}
+.badge-medium{background:#FEF3C7;color:#92400E;}
+.badge-low{background:#DCFCE7;color:#14532D;}
+.badge-optionality{background:#DBEAFE;color:#1E3A8A;}
+.badge-buy{background:#DCFCE7;color:#14532D;}
+.badge-accumulate{background:#FED7AA;color:#9A3412;}
+.badge-watch{background:#FEF3C7;color:#92400E;}
+.badge-reduce{background:#FCE7F3;color:#9D174D;}
+.badge-avoid{background:#1E3A8A;color:#BFDBFE;}
+.badge-clean{background:#DCFCE7;color:#14532D;}
+.badge-amber{background:#FEF3C7;color:#92400E;}
+.badge-red-flags{background:#FEE2E2;color:#991B1B;}
+.badge-green{background:#DCFCE7;color:#14532D;}
+.badge-red{background:#FEE2E2;color:#991B1B;}
+.badge-amber2{background:#FEF3C7;color:#92400E;}
+.badge-confident{background:#DBEAFE;color:#1E3A8A;}
+.badge-cautious{background:#FEF3C7;color:#92400E;}
+.scenario-table, .table-scroll table{width:100%;border-collapse:collapse;font-size:15px;}
+.table-scroll{overflow-x:auto;}
+.scenario-table th,.scenario-table td,.table-scroll th,.table-scroll td{padding:10px 14px;border:1px solid var(--border);text-align:left;}
+.scenario-table th,.table-scroll th{background:var(--navy);color:#fff;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+.row-highlight{background:rgba(232,112,26,.08);}
+.chart-wrap{position:relative;height:280px;margin-top:12px;}
+.chart-wrap-lg{position:relative;height:320px;margin-top:12px;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;}
+.verdict-block{border-left:5px solid var(--orange);padding:16px 20px;background:var(--bg2);border-radius:0 10px 10px 0;margin-bottom:20px;}
+.risk-pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;}
+.risk-H{background:#FEE2E2;color:#991B1B;}
+.risk-M{background:#FEF3C7;color:#92400E;}
+.risk-L{background:#DCFCE7;color:#14532D;}
+.disclaimer{background:#FEF3C7;border:1px solid #D97706;border-radius:8px;padding:12px 16px;font-size:13px;color:#92400E;margin-top:20px;}
+.trigger-card{border-left:4px solid var(--orange);padding:14px 16px;background:var(--bg2);border-radius:0 8px 8px 0;margin-bottom:12px;}
+.trigger-title{font-weight:700;font-size:15px;margin-bottom:4px;}
+.trigger-body{font-size:14px;color:var(--text2);margin-bottom:6px;}
+.trigger-quant{font-size:13px;color:var(--green);font-weight:600;}
+.trigger-bear{font-size:13px;color:var(--red);margin-top:4px;}
+.event-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.event-date{font-size:12px;color:var(--text3);min-width:80px;font-family:monospace;}
+.event-body{flex:1;}
+.event-headline{font-size:14px;font-weight:600;}
+.event-note{font-size:13px;color:var(--text2);}
+.heatmap{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:300px;}
+.heat-cell{border-radius:6px;padding:8px;text-align:center;font-size:12px;font-weight:600;}
+.heat-H-H{background:#DC2626;color:#fff;}
+.heat-H-M{background:#E8701A;color:#fff;}
+.heat-H-L,.heat-M-H{background:#D97706;color:#fff;}
+.heat-M-M{background:#D97706;color:#fff;}
+.heat-M-L,.heat-L-H{background:#A3A3A3;color:#fff;}
+.heat-L-M,.heat-L-L{background:#16A34A;color:#fff;}
+.timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--orange);flex-shrink:0;margin-top:5px;}
+.monitorable-table th{background:var(--navy);color:#fff;}
+.green-text{color:var(--green);}
+.red-text{color:var(--red);}
+.amber-text{color:var(--amber);}
+.concall-card{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:12px;background:var(--bg2);}
+.concall-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.footnote{font-size:12px;color:var(--text3);margin-top:8px;}
+.ownership-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px;}
+.own-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+.own-label{font-size:12px;color:var(--text3);margin-bottom:4px;}
+.own-value{font-size:20px;font-weight:700;font-family:monospace;}
+.hero-section{background:linear-gradient(135deg,#0F1F3D 0%,#1a3a6b 100%);color:#fff;border-radius:12px;padding:24px;margin-bottom:20px;}
+.hero-name{font-size:22px;font-weight:800;letter-spacing:.02em;}
+.hero-sub{font-size:14px;opacity:.75;margin-top:2px;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;}
+.hero-kv{font-size:13px;opacity:.85;}
+.hero-kv span{font-weight:700;color:#FCD34D;}
+@media (max-width:600px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.grid-2{grid-template-columns:1fr;}}
+@media print{.nav,.toggle-btn{display:none!important;}.tab-pane{display:block!important;page-break-before:always;}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="active" onclick="showTab(0)">Exec Summary</button>
+    <button onclick="showTab(1)">Overview</button>
+    <button onclick="showTab(2)">Business</button>
+    <button onclick="showTab(3)">Industry</button>
+    <button onclick="showTab(4)">Financials</button>
+    <button onclick="showTab(5)">Growth</button>
+    <button onclick="showTab(6)">Estimates</button>
+    <button onclick="showTab(7)">Forensics</button>
+    <button onclick="showTab(8)">Valuation</button>
+    <button onclick="showTab(9)">Thesis</button>
+    <button onclick="showTab(10)">Risks</button>
+    <button onclick="showTab(11)">Concall</button>
+    <button onclick="showTab(12)">Cap. Alloc.</button>
+    <button onclick="showTab(13)">Ownership</button>
+    <button onclick="showTab(14)">Events</button>
+    <div class="nav-right">
+      <button class="toggle-btn" onclick="toggleTheme()">🌙 Dark</button>
+    </div>
+  </div>
+</nav>
+
+<!-- TAB 0: EXEC SUMMARY -->
+<div class="tab-pane active" id="tab-0">
+  <div class="hero-section">
+    <div class="hero-name">United Foodbrands Limited (UFBL)</div>
+    <div class="hero-sub">Formerly Barbeque-Nation Hospitality Ltd | NSE: UFBL | BSE: 543283</div>
+    <div class="hero-meta">
+      <div class="hero-kv">CMP <span>₹670.80</span></div>
+      <div class="hero-kv">Mkt Cap <span>₹2,518 Cr</span></div>
+      <div class="hero-kv">52W H/L <span>₹657 / ₹172</span></div>
+      <div class="hero-kv">Sector <span>Casual Dining | Consumer Discretionary</span></div>
+      <div class="hero-kv">Report Date <span>22 Jun 2026</span></div>
+    </div>
+  </div>
+
+  <div class="verdict-block">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <span class="badge badge-watch" style="font-size:16px;padding:6px 18px;">WATCH</span>
+      <span style="font-size:13px;color:var(--text3);">Conviction Score: <strong>5 / 10</strong></span>
+      <span class="badge badge-amber2">MEDIUM CONFIDENCE</span>
+    </div>
+    <p style="font-size:15px;color:var(--text2);">UFBL is a structural turnaround story with real operating leverage emerging — Q4FY26's 23.1% revenue growth and +14.4% SSSG are genuinely encouraging. However, the stock has already re-rated 103% over one year, pricing in much of the recovery. At ₹670, the market is valuing a persistently loss-making business at 8.1x book and ~13x EV/EBITDA (pre-Ind AS), which demands near-flawless FY27 execution. The path to profitability hinges on 40 new stores (adding fixed costs before revenue), margin recovery to 17–18% OPM, and maintaining SSSG above 9%. <strong>We watch for breakeven at PAT level before turning constructive.</strong></p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">CMP</div>
+      <div class="kpi-value">₹670.80</div>
+      <div class="kpi-sub">22 Jun 2026</div>
+      <svg class="kpi-spark" viewBox="0 0 80 30"><polyline points="0,28 13,26 26,24 39,20 52,16 65,10 80,5" fill="none" stroke="#E8701A" stroke-width="2"/></svg>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Market Cap</div>
+      <div class="kpi-value">₹2,518 Cr</div>
+      <div class="kpi-sub">~$295M USD</div>
+      <svg class="kpi-spark" viewBox="0 0 80 30"><polyline points="0,28 13,26 26,24 39,20 52,16 65,10 80,5" fill="none" stroke="#E8701A" stroke-width="2"/></svg>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">P/E (TTM)</div>
+      <div class="kpi-value red-text">Loss</div>
+      <div class="kpi-sub">EPS TTM: -₹15.13</div>
+      <svg class="kpi-spark" viewBox="0 0 80 30"><polyline points="0,5 13,7 26,12 39,16 52,20 65,22 80,25" fill="none" stroke="#DC2626" stroke-width="2"/></svg>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ROE</div>
+      <div class="kpi-value red-text">-17.6%</div>
+      <div class="kpi-sub">3Y avg: -9.0%</div>
+      <svg class="kpi-spark" viewBox="0 0 80 30"><polyline points="0,20 13,22 26,18 39,15 52,20 65,22 80,25" fill="none" stroke="#DC2626" stroke-width="2"/></svg>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ROCE</div>
+      <div class="kpi-value amber-text">1.52%</div>
+      <div class="kpi-sub">vs 9% in FY23</div>
+      <svg class="kpi-spark" viewBox="0 0 80 30"><polyline points="0,5 13,8 26,14 39,18 52,22 65,24 80,26" fill="none" stroke="#D97706" stroke-width="2"/></svg>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">FCF FY26</div>
+      <div class="kpi-value green-text">₹94 Cr</div>
+      <div class="kpi-sub">CFO: ₹223 Cr</div>
+      <svg class="kpi-spark" viewBox="0 0 80 30"><polyline points="0,25 13,22 26,18 39,16 52,13 65,11 80,8" fill="none" stroke="#16A34A" stroke-width="2"/></svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">Bear / Base / Bull Scenarios — 12-Month Target</div>
+    <div class="table-scroll">
+    <table class="scenario-table">
+      <tr><th>Scenario</th><th>Probability</th><th>Key Assumption</th><th>FY27E Revenue</th><th>Pre-Ind AS EBITDA%</th><th>Target Price</th><th>Upside</th></tr>
+      <tr class="row-highlight"><td><span class="badge badge-red">Bear</span></td><td>25%</td><td>SSSG disappoints &lt;5%, margin at 12%, new stores drag</td><td>₹1,450 Cr</td><td>~7%</td><td>₹380</td><td class="red-text">-43%</td></tr>
+      <tr><td><span class="badge badge-watch">Base</span></td><td>55%</td><td>SSSG 9-10%, 35 new stores, OPM 14-15%, PAT still loss</td><td>₹1,620 Cr</td><td>~9%</td><td>₹550</td><td class="amber-text">-18%</td></tr>
+      <tr><td><span class="badge badge-buy">Bull</span></td><td>20%</td><td>SSSG 14%+, 40+ new stores, OPM 17%, PAT breakeven</td><td>₹1,800 Cr</td><td>~11%</td><td>₹850</td><td class="green-text">+27%</td></tr>
+    </table>
+    </div>
+    <p class="footnote">* Ind AS 116 lease accounting inflates reported debt and depreciation; all margins pre-Ind AS. Targets are 12-month price estimates, not guarantees.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-header">Top 3 Risks</div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">Valuation Overshoot — 103% Rally in 1 Year</div><div class="event-note">Stock pricing in a turnaround that's not yet in the P&L; any miss punishes hard.</div></div></div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">ICRA Negative Outlook — Possible Downgrade</div><div class="event-note">ICRA revised to Negative in Oct 2025; leverage and loss persistence could trigger [A-].</div></div></div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">New Store Dilution of Margins</div><div class="event-note">40 new openings in FY27 take 12-24 months to mature; near-term margin suppression guaranteed.</div></div></div>
+    </div>
+    <div class="card">
+      <div class="section-header">Top 3 Catalysts</div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">Q3+Q4 Momentum Continues into H1 FY27</div><div class="event-note">Back-to-back strong SSSG prints (14.4% Q4FY26) if sustained signal structural shift.</div></div></div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">PAT Breakeven — First Positive Quarter</div><div class="event-note">Any PAT-positive quarter would re-rate the stock significantly and validate the thesis.</div></div></div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">Rebranding Optionality — Multi-Brand Portfolio</div><div class="event-note">United Foodbrands name signals M&A ambition; Willow Gourmet acquisition (51% stake) diversifies revenue.</div></div></div>
+    </div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice. Verify all figures before making investment decisions.</div>
+</div>
+
+<!-- TAB 1: OVERVIEW -->
+<div class="tab-pane" id="tab-1">
+  <div class="card">
+    <div class="section-header">Company Description</div>
+    <p style="color:var(--text2);margin-bottom:12px;">United Foodbrands Limited (UFBL), formerly <strong>Barbeque-Nation Hospitality Limited</strong>, was incorporated in October 2006 as a wholly-owned subsidiary of Sayaji Hotels Limited (SHL). Headquartered in Bengaluru, the company operates the largest single-brand casual dining chain in India under the iconic <strong>Barbeque Nation</strong> brand — distinguished by its live on-the-grill dining concept. The company completed its NSE/BSE listing in April 2021 (IPO price: ₹500) and rebranded to United Foodbrands in September 2025, signalling a pivot to a multi-brand F&B portfolio strategy.</p>
+    <p style="color:var(--text2);">As of March 2026, UFBL operates <strong>~247 restaurants</strong> across India, Middle East (UAE, Saudi Arabia, Oman, Bahrain), Malaysia, and Sri Lanka — across brands including Barbeque Nation, UBQ by Barbeque Nation, SALT, Toscano, Dum Safar, and Omm Nom Nomm. The company also acquired a 51% stake in <strong>Willow Gourmet Private Limited</strong> (Feb 2025) to further diversify its premium portfolio.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">Business Model</div>
+    <p style="color:var(--text2);margin-bottom:8px;">UFBL operates on a <strong>company-owned, company-operated (COCO)</strong> restaurant model. Revenue is primarily driven by dine-in covers — customers pay a fixed cover charge for an all-you-can-eat buffet with live grill stations at the table. The model offers strong per-cover pricing power and drives volume-led economics. Delivery under "Barbeque in a Box" supplements dine-in.</p>
+    <p style="color:var(--text2);">Unit economics depend on Average Per Cover (APC), occupancy (covers per restaurant), and operating leverage on fixed lease costs. With lease accounting under Ind AS 116, reported D/E appears elevated (~2.8x), but economic debt (actual term loans) is modest at ~₹885 Cr — predominantly lease liabilities.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">Key Milestones — Last 12 Months</div>
+    <div class="event-row"><div class="event-date">Sep 2025</div><div class="event-body"><div class="event-headline">Rebranding to United Foodbrands Limited</div><div class="event-note">Signals multi-brand F&B holdco ambition beyond the Barbeque Nation core.</div></div></div>
+    <div class="event-row"><div class="event-date">Oct 2025</div><div class="event-body"><div class="event-headline">ICRA Revises Outlook to Negative</div><div class="event-note">[ICRA]A maintained but outlook cut from Stable to Negative citing persistent losses.</div></div></div>
+    <div class="event-row"><div class="event-date">Nov 2025</div><div class="event-body"><div class="event-headline">New COO Vipul Goel Appointed</div><div class="event-note">Brings 15+ years in FMCG, e-commerce, and retail — operations upgrade signal.</div></div></div>
+    <div class="event-row"><div class="event-date">Dec 2025</div><div class="event-body"><div class="event-headline">CEO Rahul Agrawal Re-appointed (5-year term to Dec 2030)</div><div class="event-note">Continuity of leadership; AGM shareholders approved. Stability signal.</div></div></div>
+    <div class="event-row"><div class="event-date">Jan 2026</div><div class="event-body"><div class="event-headline">Q3FY26 — Record Revenue ₹377 Cr (+14.5% YoY), SSSG +8.2%</div><div class="event-note">Inflection point; first strong volume-led growth quarter after 6 quarters of negative SSSG.</div></div></div>
+    <div class="event-row"><div class="event-date">Feb 2025</div><div class="event-body"><div class="event-headline">51% Stake in Willow Gourmet (₹17 Cr) — New Brand Acquisition</div><div class="event-note">First acquisition under United Foodbrands umbrella; full acquisition targeted by Jun 2025.</div></div></div>
+    <div class="event-row"><div class="event-date">May 2026</div><div class="event-body"><div class="event-headline">Q4FY26 — Revenue ₹360 Cr (+23.1% YoY), SSSG +14.4%</div><div class="event-note">Highest-ever Q4 revenue; 47% dine-in volume growth in Barbeque Nation India.</div></div></div>
+    <div class="event-row"><div class="event-date">Jun 2026</div><div class="event-body"><div class="event-headline">Tax Demand of ₹8.63 Cr (AY2023-24) Reduced to Nil by Rectification Order</div><div class="event-note">Positive legal resolution; reduces contingent liability overhang.</div></div></div>
+  </div>
+  <div class="card">
+    <div class="section-header">Geographic Presence</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Region</th><th>Outlets</th><th>Brands</th><th>Revenue Share (Est.)</th><th>FY26 SSSG</th></tr>
+      <tr><td>India</td><td>~215</td><td>Barbeque Nation, UBQ, SALT, Toscano, Dum Safar</td><td>~88%</td><td>+14.4% (Q4)</td></tr>
+      <tr><td>Middle East (UAE, KSA, Oman, Bahrain)</td><td>~25</td><td>Barbeque Nation</td><td>~9%</td><td>Positive (facing FX headwinds)</td></tr>
+      <tr><td>Malaysia / Sri Lanka</td><td>~7</td><td>Barbeque Nation</td><td>~3%</td><td>---------</td></tr>
+    </table></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 2: BUSINESS -->
+<div class="tab-pane" id="tab-2">
+  <div class="card">
+    <div class="section-header">Brand Portfolio & Segment Revenue</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Brand/Segment</th><th>Format</th><th>Outlets (Mar 2026)</th><th>Revenue Mix (Est.)</th><th>Key Metric</th></tr>
+      <tr><td><strong>Barbeque Nation India</strong></td><td>CDR / All-you-can-eat buffet</td><td>~210</td><td>~72%</td><td>SSSG +14.4% Q4FY26</td></tr>
+      <tr><td><strong>International (BBQ)</strong></td><td>CDR</td><td>~22</td><td>~9%</td><td>+8% FY25</td></tr>
+      <tr><td><strong>Premium CDR (SALT, Toscano)</strong></td><td>Fine / Premium Casual</td><td>~15</td><td>~12%</td><td>+30% FY25, +23% Q4FY26</td></tr>
+      <tr class="row-highlight"><td><strong>UBQ / Delivery</strong></td><td>Delivery-focused</td><td>Integrated</td><td>~7%</td><td>Growing; margin drag</td></tr>
+    </table></div>
+    <div class="chart-wrap">
+      <canvas id="segRevChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-header">Competitive Moat Analysis</div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--blue);"></div><div class="event-body"><div class="event-headline">Brand Monopoly in Barbeque CDR</div><div class="event-note">No national competitor in the live-grill buffet format. Owns the category — a genuine first-mover moat with 200+ outlets and 4.7M+ app downloads.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--blue);"></div><div class="event-body"><div class="event-headline">Negative Working Capital</div><div class="event-note">Cash conversion cycle of -77 days (FY26). Customers pay upfront; suppliers paid in 113 days. Self-funding growth model.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--blue);"></div><div class="event-body"><div class="event-headline">Tier-2/3 City Penetration</div><div class="event-note">While QSRs fight for metro share, UFBL benefits from rising aspirational dining in smaller cities where supply is thin.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">Pricing Power — MODERATE</div><div class="event-note">Annual menu price revisions (~5-7%) but competes on value; cannot raise prices without SSSG impact. Discount campaigns bleed margin.</div></div></div>
+  </div>
+  <div class="card">
+    <div class="section-header">Management Team</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Name</th><th>Role</th><th>Tenure</th><th>Background</th></tr>
+      <tr><td>T N Unni</td><td>Non-Executive Chairperson</td><td>Long-term</td><td>Industry veteran, independent oversight</td></tr>
+      <tr><td>Rahul Agrawal</td><td>CEO</td><td>Re-appointed Dec 2025 to Dec 2030</td><td>Led company through COVID, IPO, and rebranding</td></tr>
+      <tr><td>Amit Betala</td><td>CFO</td><td>Current</td><td>Oversees financial strategy and capital markets</td></tr>
+      <tr><td>Vipul Goel</td><td>COO</td><td>Jul 2025–present</td><td>15+ yrs FMCG, e-commerce, retail — new operational hire</td></tr>
+      <tr><td>Kayum Dhanani</td><td>MD (Promoter)</td><td>Long-term</td><td>Sayaji Hotels group; primary promoter representative</td></tr>
+    </table></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 3: INDUSTRY -->
+<div class="tab-pane" id="tab-3">
+  <div class="card">
+    <div class="section-header">India CDR Market Overview</div>
+    <p style="color:var(--text2);margin-bottom:12px;">India's organized restaurant industry is estimated at <strong>₹5–6 lakh crore total food services market</strong>, of which organized formats (QSR + CDR + Fine Dining) constitute ~30-35%. The Casual Dining Restaurant (CDR) segment is estimated at ₹35,000–45,000 Cr and growing at ~12-15% CAGR, supported by urbanization, rising discretionary incomes, and expansion of food-safe organized players into Tier-2/3 cities.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-header">Market Share — Organized CDR (Estimated)</div>
+      <div class="chart-wrap">
+        <canvas id="marketShareChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header">Industry Tailwinds</div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">Rising Aspirational Dining in Tier-2/3 India</div><div class="event-note">30+ Cr new middle-class consumers by 2030 (McKinsey). Dine-out frequency rising. <strong>HIGH impact.</strong></div></div></div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">GDP Growth &gt;6.5% — Consumer Discretionary Tailwind</div><div class="event-note">India macro backdrop constructive for F&B spending uplift. <strong>MEDIUM-HIGH.</strong></div></div></div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">FSSAI Formalization — Competitive Moat</div><div class="event-note">Regulatory compliance increasingly favors organized chains over local operators. <strong>MEDIUM.</strong></div></div></div>
+      <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">International Expansion Optionality</div><div class="event-note">Middle East penetration; Indian diaspora. Positive but macro risk (currency + geopolitics).</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-header">Peer Comparison Table</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Company</th><th>Ticker</th><th>Mkt Cap (Cr)</th><th>Revenue (Cr)</th><th>Rev CAGR 3Y</th><th>EBITDA%</th><th>PAT Margin</th><th>ROE</th><th>P/B</th></tr>
+      <tr class="row-highlight"><td><strong>United Foodbrands</strong></td><td>UFBL</td><td>2,518</td><td>1,339</td><td>~3%</td><td>14.4%</td><td>-4.6%</td><td>-17.6%</td><td>8.1x</td></tr>
+      <tr><td>Jubilant FoodWorks</td><td>JUBLFOOD</td><td>~28,000</td><td>~6,200</td><td>~8%</td><td>~23%</td><td>~4%</td><td>~12%</td><td>~9x</td></tr>
+      <tr><td>Devyani International</td><td>DEVYANI</td><td>~8,000</td><td>~2,400</td><td>~20%</td><td>~22%</td><td>~2%</td><td>~8%</td><td>~6x</td></tr>
+      <tr><td>Sapphire Foods</td><td>SAPPHIRE</td><td>~3,500</td><td>~2,300</td><td>~15%</td><td>~21%</td><td>~2%</td><td>~7%</td><td>~4x</td></tr>
+      <tr><td>Westlife Foodworld</td><td>WESTLIFE</td><td>~7,000</td><td>~1,900</td><td>~12%</td><td>~18%</td><td>~2%</td><td>~10%</td><td>~6x</td></tr>
+      <tr><td>Restaurant Brands Asia</td><td>RBA</td><td>~2,500</td><td>~1,600</td><td>~18%</td><td>~17%</td><td>Negative</td><td>Negative</td><td>~3x</td></tr>
+    </table></div>
+    <p class="footnote">* Peer figures approximate; sourced from public data as of mid-2026. UFBL trades at a significant P/B premium vs loss-making peers.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">Industry Headwinds</div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">Intense QSR Competition (Zomato, Swiggy) — Delivery Disruption</div><div class="event-note">App-based aggregators driving discounting war; CDR premium format risks share loss to delivery-first brands.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">Food Inflation — Input Cost Pressure</div><div class="event-note">Raw material inflation (particularly in Middle East operations) compresses gross margins from 68-69% to 67%.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">Discretionary Slowdown Risk</div><div class="event-note">FY25 saw -3.8% SSSG — evidence that CDR is not recession-proof when macro softens.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">Real Estate / Lease Cost Inflation</div><div class="event-note">Retail leases repricing in key Tier-1 metros at higher rates; new stores face higher fixed cost base.</div></div></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 4: FINANCIALS -->
+<div class="tab-pane" id="tab-4">
+  <div class="card">
+    <div class="section-header">10-Year P&L Summary (₹ Crore)</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Metric</th><th>FY17</th><th>FY18</th><th>FY19</th><th>FY20</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th class="row-highlight">FY26</th></tr>
+      <tr><td><strong>Revenue</strong></td><td>503</td><td>586</td><td>739</td><td>847</td><td>507</td><td>861</td><td>1,234</td><td>1,255</td><td>1,233</td><td class="row-highlight"><strong>1,339</strong></td></tr>
+      <tr><td><strong>EBITDA</strong></td><td>64</td><td>124</td><td>129</td><td>164</td><td>46</td><td>134</td><td>231</td><td>212</td><td>211</td><td class="row-highlight"><strong>193</strong></td></tr>
+      <tr><td><strong>EBITDA%</strong></td><td>13%</td><td>21%</td><td>17%</td><td>19%</td><td>9%</td><td>16%</td><td>19%</td><td>17%</td><td>17%</td><td class="row-highlight"><strong>14%</strong></td></tr>
+      <tr><td><strong>Depreciation</strong></td><td>33</td><td>70</td><td>90</td><td>134</td><td>121</td><td>127</td><td>145</td><td>168</td><td>176</td><td class="row-highlight"><strong>190</strong></td></tr>
+      <tr><td><strong>Interest</strong></td><td>14</td><td>54</td><td>56</td><td>76</td><td>85</td><td>65</td><td>72</td><td>76</td><td>78</td><td class="row-highlight"><strong>86</strong></td></tr>
+      <tr><td><strong>PAT</strong></td><td>9</td><td>-6</td><td>-38</td><td>-33</td><td>-92</td><td>-25</td><td>19</td><td>-11</td><td>-27</td><td class="row-highlight red-text"><strong>-62</strong></td></tr>
+      <tr><td><strong>EPS (₹)</strong></td><td>3.34</td><td>-2.10</td><td>-13.72</td><td>-11.57</td><td>-26.65</td><td>-6.58</td><td>4.37</td><td>-3.43</td><td>-7.11</td><td class="row-highlight red-text"><strong>-15.13</strong></td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="section-header">Revenue & EBITDA Trend</div>
+    <div class="chart-wrap-lg"><canvas id="revEbitdaChart"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-header">EBITDA Margin Trend (%)</div>
+      <div class="chart-wrap"><canvas id="marginChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-header">ROE & ROCE Trend (%)</div>
+      <div class="chart-wrap"><canvas id="roeRoceChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-header">10-Year Balance Sheet (₹ Crore)</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Metric</th><th>FY17</th><th>FY19</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th class="row-highlight">FY26</th></tr>
+      <tr><td>Equity Capital</td><td>14</td><td>14</td><td>17</td><td>19</td><td>19</td><td>20</td><td>20</td><td class="row-highlight">20</td></tr>
+      <tr><td>Reserves</td><td>133</td><td>118</td><td>227</td><td>367</td><td>382</td><td>373</td><td>343</td><td class="row-highlight">291</td></tr>
+      <tr><td>Borrowings (incl. leases)</td><td>87</td><td>578</td><td>603</td><td>610</td><td>684</td><td>686</td><td>758</td><td class="row-highlight">885</td></tr>
+      <tr><td>Fixed Assets (Net)</td><td>198</td><td>682</td><td>732</td><td>872</td><td>1,012</td><td>1,036</td><td>1,061</td><td class="row-highlight">1,161</td></tr>
+      <tr><td>Total Assets</td><td>296</td><td>819</td><td>1,138</td><td>1,141</td><td>1,259</td><td>1,277</td><td>1,314</td><td class="row-highlight">1,437</td></tr>
+      <tr><td>CWIP</td><td>22</td><td>16</td><td>6</td><td>21</td><td>27</td><td>5</td><td>14</td><td class="row-highlight">14</td></tr>
+    </table></div>
+    <p class="footnote">* Borrowings from FY20 onwards inflated by Ind AS 116 right-of-use (ROU) lease capitalization — not indicative of traditional financial debt.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">10-Year Cash Flow (₹ Crore)</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Metric</th><th>FY17</th><th>FY19</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th class="row-highlight">FY26</th></tr>
+      <tr><td>CFO</td><td>54</td><td>122</td><td>68</td><td>60</td><td>228</td><td>221</td><td>193</td><td class="row-highlight green-text">223</td></tr>
+      <tr><td>CFI</td><td>-75</td><td>-129</td><td>-7</td><td>-90</td><td>-152</td><td>-106</td><td>-90</td><td class="row-highlight">-128</td></tr>
+      <tr><td>CFF</td><td>25</td><td>-25</td><td>170</td><td>-130</td><td>-119</td><td>-121</td><td>-122</td><td class="row-highlight">-86</td></tr>
+      <tr><td>FCF</td><td>-16</td><td>-8</td><td>54</td><td>-33</td><td>82</td><td>133</td><td>112</td><td class="row-highlight green-text">94</td></tr>
+      <tr><td>CFO/EBITDA</td><td>99%</td><td>106%</td><td>143%</td><td>47%</td><td>101%</td><td>103%</td><td>93%</td><td class="row-highlight">119%</td></tr>
+    </table></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 5: GROWTH -->
+<div class="tab-pane" id="tab-5">
+  <div class="card">
+    <div class="section-header">CAGR Summary</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Metric</th><th>3Y CAGR</th><th>5Y CAGR</th><th>10Y CAGR</th><th>TTM</th></tr>
+      <tr><td>Revenue</td><td class="amber-text">~3%</td><td class="green-text">21%</td><td class="green-text">13%</td><td class="green-text">9%</td></tr>
+      <tr><td>EBITDA</td><td class="red-text">-6%</td><td>---------</td><td>---------</td><td class="red-text">-9%</td></tr>
+      <tr><td>PAT</td><td class="red-text">N/M (loss)</td><td class="amber-text">6% (5Y, base effect)</td><td class="red-text">N/M</td><td class="red-text">-113%</td></tr>
+      <tr><td>Stock Price</td><td class="red-text">-1%</td><td class="red-text">-7%</td><td class="red-text">N/A (listed 2021)</td><td class="green-text">+103%</td></tr>
+    </table></div>
+    <p class="footnote">* 5Y CAGRs benefit from COVID base (FY21). TTM revenue growth 9% reflects Q4FY26 momentum recovery. PAT CAGR not meaningful due to persistent losses.</p>
+  </div>
+
+  <div class="card">
+    <div class="section-header">Growth Triggers</div>
+
+    <div class="trigger-card">
+      <div class="trigger-title"><span class="badge badge-high">HIGH</span> &nbsp; SSSG Recovery — Volume-Led Growth Inflection</div>
+      <div class="trigger-body">After 6 quarters of negative/flat SSSG (FY25 avg -3.8%), Q3FY26 delivered +8.2% and Q4FY26 +14.4% — the strongest in 3 years. This is driven by dine-in volume, not price hikes, indicating genuine demand recovery and execution improvement.</div>
+      <div class="trigger-quant">↑ Potential Impact: Every 1% sustained SSSG → ~₹12-15 Cr incremental revenue. FY27 guidance of 9-10% SSSG implies ~₹140-160 Cr revenue uplift vs base.</div>
+      <div class="trigger-bear">Bear: Q3/Q4 SSSG may reflect low base; H2 FY27 faces a tough comp from Q3/Q4 FY26 — management itself cautioned on H2 visibility.</div>
+    </div>
+
+    <div class="trigger-card">
+      <div class="trigger-title"><span class="badge badge-high">HIGH</span> &nbsp; Network Expansion — 40 New Stores FY27, 425 by FY30</div>
+      <div class="trigger-body">UFBL targets 40 new restaurant openings in FY27 (vs 35 in FY26), targeting 300+ by FY27-end and 400-425 by FY30. 11 units are already under construction as of Q4FY26 concall. This doubles the addressable revenue base over 4 years assuming similar ADS.</div>
+      <div class="trigger-quant">↑ Potential Impact: 40 stores × ₹5-6 Cr annualised revenue/store = ₹200-240 Cr revenue run-rate addition. Full maturity in 12-24 months.</div>
+      <div class="trigger-bear">Bear: New stores take 12-24 months to mature; FY27 will see 40 stores of pre-mature drag on margins — management acknowledges ROM dilution from new openings.</div>
+    </div>
+
+    <div class="trigger-card">
+      <div class="trigger-title"><span class="badge badge-high">HIGH</span> &nbsp; Operating Leverage — Path to PAT Breakeven</div>
+      <div class="trigger-body">UFBL's cost structure is predominantly fixed (leases, staff). At ~₹1,400-1,500 Cr revenue, marginal revenue flows through at 60-70% to EBITDA. With OPM guidance of 17-18% at maturity and interest costs stable, PAT breakeven is achievable at ₹1,600-1,700 Cr revenue.</div>
+      <div class="trigger-quant">↑ Potential Impact: PAT breakeven quarter would be the single biggest catalyst for re-rating. EV/EBITDA compression from 13x to 10x implies 25-30% upside.</div>
+      <div class="trigger-bear">Bear: FY26 OPM contracted to 14.4% despite revenue growth — new store opex + backend investments created 100bps headwind. Breakeven timeline keeps slipping.</div>
+    </div>
+
+    <div class="trigger-card">
+      <div class="trigger-title"><span class="badge badge-medium">MEDIUM</span> &nbsp; Premium CDR Scaling — SALT & Toscano</div>
+      <div class="trigger-body">The premium CDR segment (SALT, Toscano) grew 30% in FY25 and 23% in Q4FY26, outperforming the core Barbeque Nation business. With 15 outlets, this segment represents a higher-APC, potentially higher-margin business. The United Foodbrands rebranding explicitly targets multi-brand scaling.</div>
+      <div class="trigger-quant">↑ Potential Impact: Premium CDR at 20+ outlets and 35-40% revenue growth → ₹200 Cr segment by FY28. Margin accretive at maturity.</div>
+      <div class="trigger-bear">Bear: Premium CDR is operationally complex; margins can be lower than Barbeque Nation due to higher COGS and labor. Small base makes % growth flattering.</div>
+    </div>
+
+    <div class="trigger-card">
+      <div class="trigger-title"><span class="badge badge-medium">MEDIUM</span> &nbsp; International Recovery — Middle East Stabilization</div>
+      <div class="trigger-body">International ops (UAE, KSA, Oman) grew 8% in FY25 and offer higher APC than India. Currency depreciation in the region weighed on FY26 but macro recovery + Indian diaspora tailwind support medium-term growth.</div>
+      <div class="trigger-quant">↑ Potential Impact: International recovering to 12-15% CAGR → +₹40-60 Cr revenue, meaningful at this scale.</div>
+      <div class="trigger-bear">Bear: Geopolitical risk in Middle East (ongoing conflict); currency volatility; limited management bandwidth for multiple geographies.</div>
+    </div>
+
+    <div class="trigger-card">
+      <div class="trigger-title"><span class="badge badge-optionality">OPTIONALITY</span> &nbsp; M&A Under United Foodbrands Umbrella</div>
+      <div class="trigger-body">The rebranding to United Foodbrands is explicitly a holdco pivot. Willow Gourmet acquisition (51%, ₹17 Cr, Feb 2025) is the first signal. Management has hinted at acquiring complementary brands to diversify revenue beyond the Barbeque Nation concentration.</div>
+      <div class="trigger-quant">↑ Potential Impact: Accretive acquisitions of regional or niche F&B brands → conglomerate premium re-rating over 3-5 years. Difficult to quantify today.</div>
+      <div class="trigger-bear">Bear: Capital-light M&A requires cash UFBL doesn't have; any debt-funded acquisition would stress an already leveraged balance sheet. Track record on M&A integration is unproven.</div>
+    </div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 6: ESTIMATES -->
+<div class="tab-pane" id="tab-6">
+  <div class="card">
+    <div class="section-header">Analyst Consensus Estimates (FY26A / FY27E / FY28E)</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Metric</th><th>FY25A</th><th>FY26A</th><th>FY27E (Consensus)</th><th>FY28E (Indicative)</th><th>Source</th></tr>
+      <tr><td>Revenue (₹ Cr)</td><td>1,233</td><td>1,339</td><td class="row-highlight">~1,620-1,680</td><td>~1,900-2,000</td><td>Simply Wall St / management guidance</td></tr>
+      <tr><td>EBITDA (₹ Cr)</td><td>211</td><td>193</td><td class="row-highlight">~200-230</td><td>~260-300</td><td>Implied from OPM guidance 9-10% pre-Ind AS</td></tr>
+      <tr><td>OPM (%)</td><td>17.1%</td><td>14.4%</td><td class="row-highlight">~17-18%</td><td>~18-19%</td><td>Mgmt guidance Q4FY26 concall</td></tr>
+      <tr><td>PAT (₹ Cr)</td><td>-27</td><td>-62</td><td class="row-highlight red-text">~-28 to -30</td><td>~+15 to +25</td><td>Consensus EPS -₹7.90 (Simply Wall St)</td></tr>
+      <tr><td>EPS (₹)</td><td>-7.11</td><td>-15.13</td><td class="row-highlight red-text">~-7.90</td><td>~+4 to +6</td><td>Analyst avg, 2 brokers</td></tr>
+    </table></div>
+    <p class="footnote">* Very thin analyst coverage (2 brokers per Simply Wall St). Consensus based on limited data — treat with caution. FY28E PAT is indicative; contingent on OPM recovery.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">Management Guidance vs Consensus — FY27</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>KPI</th><th>Management Guidance (Q4FY26 Concall)</th><th>Analyst Consensus</th><th>Gap</th></tr>
+      <tr><td>Revenue Growth</td><td>22-25% YoY → ₹1,630-1,670 Cr</td><td>~20-22%</td><td class="green-text">Management slightly bullish</td></tr>
+      <tr><td>SSSG</td><td>Mid-single to early double-digit; H1 strong, H2 cautious</td><td>~9-10%</td><td>Aligned</td></tr>
+      <tr><td>New Store Openings</td><td>40 restaurants</td><td>35-40</td><td>Aligned</td></tr>
+      <tr><td>Restaurant OPM (mature)</td><td>17-18%</td><td>~16-17%</td><td class="amber-text">Management optimistic on margin recovery</td></tr>
+      <tr><td>Pre-Ind AS EBITDA%</td><td>9-10%</td><td>~8-9%</td><td>Marginal gap</td></tr>
+      <tr><td>PAT</td><td>Continued losses; H2 FY27 sees caution</td><td>-₹28-30 Cr</td><td>No guidance on PAT breakeven</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="section-header">Estimate Revision Trend (Last 3 Months)</div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">FY27 Revenue Estimate — UPGRADED</div><div class="event-note">Q4FY26 beat (+1.3% vs consensus) drove FY27 revenue estimate upgrades. Consensus moved from ₹1,420 Cr to ₹1,630-1,680 Cr.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">FY26 EPS — MISSED Estimates by 30%</div><div class="event-note">Full year loss wider than expected (FY26 EPS -₹15.13 vs consensus ~-₹11.55). Loss widened 113% YoY.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">Consensus Price Target — REDUCED</div><div class="event-note">Target cut from ₹414 to ₹314 (earlier data point); however stock has since rallied above. Current 2-analyst avg target ~₹450-500 range.</div></div></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 7: FORENSICS -->
+<div class="tab-pane" id="tab-7">
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-header">Overall Forensic Verdict</div>
+      <div style="text-align:center;padding:20px 0;">
+        <span class="badge badge-amber" style="font-size:18px;padding:10px 24px;">AMBER FLAGS</span>
+        <p style="margin-top:12px;color:var(--text2);font-size:14px;">No structural fraud signals, but Ind AS 116 distortion, parent RPT linkages, and ICRA Negative outlook warrant monitoring. Not a clean bill of health.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header">Auditor Details</div>
+      <div class="table-scroll"><table class="scenario-table">
+        <tr><th>Item</th><th>Details</th></tr>
+        <tr><td>Auditor</td><td>Not confirmed from public sources</td></tr>
+        <tr><td>Firm Type</td><td>---------</td></tr>
+        <tr><td>Tenure</td><td>---------</td></tr>
+        <tr><td>KAMs Listed</td><td>---------</td></tr>
+        <tr><td>KAM Changes</td><td>---------</td></tr>
+      </table></div>
+      <p class="footnote">* Auditor details not confirmed from public sources. Verify from FY26 Annual Report (expected Aug 2026).</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-header">Related Party Transactions (RPT) — Risk Assessment</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Counterparty</th><th>Nature</th><th>Relationship</th><th>Risk Level</th><th>Notes</th></tr>
+      <tr><td>Sayaji Hotels Ltd (SHL)</td><td>Parent company; shared management</td><td>SHL holds 29.69% via Sayaji Housekeeping</td><td><span class="risk-M">MEDIUM</span></td><td>ICRA explicitly flags "any material support to group companies" as downgrade trigger</td></tr>
+      <tr><td>Jubilant FoodWorks Ltd</td><td>Minority public shareholder (9.34%)</td><td>Institutional/Strategic investor</td><td><span class="risk-L">LOW</span></td><td>Strategic investor but no promoter-related RPT</td></tr>
+      <tr><td>Willow Gourmet (subsidiary)</td><td>Investee company (51% stake, ₹17 Cr)</td><td>Subsidiary from Feb 2025</td><td><span class="risk-L">LOW</span></td><td>Small acquisition; NCLT-approved amalgamation of subsidiaries ongoing</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="section-header">Contingent Liabilities & CWIP</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Item</th><th>₹ Crore</th><th>Status</th><th>Flag</th></tr>
+      <tr><td>Income Tax Demand AY2023-24</td><td>8.63</td><td>✅ Reversed to Nil — Jun 2026 rectification order</td><td><span class="risk-L">RESOLVED</span></td></tr>
+      <tr><td>Other contingent liabilities</td><td>---------</td><td>Verify from FY26 Annual Report</td><td>---------</td></tr>
+      <tr><td>CWIP (Mar 2026)</td><td>14</td><td>Stable; represents in-progress restaurant fitouts</td><td><span class="risk-L">NORMAL</span></td></tr>
+      <tr><td>CWIP as % Gross Block</td><td>~1.2%</td><td>Not a concern</td><td><span class="risk-L">LOW</span></td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="section-header">Accounting Policy Flags</div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">Ind AS 116 — Lease Capitalization (SIGNIFICANT)</div><div class="event-note">Operating leases capitalized as ROU assets (₹1,000+ Cr) with corresponding lease liabilities. This inflates: (1) Gross borrowings to ₹885 Cr, (2) Depreciation to ₹190 Cr FY26, (3) Reported D/E to ~2.8x. Pre-Ind AS, the business is asset-light with ~₹100-150 Cr actual financial debt. Always use pre-Ind AS EBITDA for true operational performance.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">Negative Working Capital — Clean</div><div class="event-note">Cash conversion cycle of -77 days (FY26) is structural; no working capital manipulation. Debtor days of just 1 day confirms cash upfront business model.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">CFO/EBITDA: 119% — High Quality Earnings</div><div class="event-note">Operating cash generation consistently above EBITDA, ruling out profit manipulation. FCF positive at ₹94 Cr despite reported PAT loss of -₹62 Cr.</div></div></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 8: VALUATION -->
+<div class="tab-pane" id="tab-8">
+  <div class="card">
+    <div class="section-header">Valuation Summary — Why UFBL is Tricky to Value</div>
+    <p style="color:var(--text2);margin-bottom:12px;">UFBL is a loss-making company — traditional PE multiples are not applicable. EV/EBITDA is the primary metric, but Ind AS 116 inflates both EV (lease liabilities added) and EBITDA (lease expenses removed). Pre-Ind AS EBITDA and EV/Restaurant Count comparisons are more meaningful.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">Current Valuation Matrix</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Metric</th><th>Current (UFBL)</th><th>Peer Median</th><th>Premium/Discount</th><th>Assessment</th></tr>
+      <tr><td>P/E (TTM)</td><td>Loss making</td><td>~30-80x</td><td>N/A</td><td><span class="badge badge-amber2">NOT APPLICABLE</span></td></tr>
+      <tr><td>P/B</td><td>8.1x</td><td>~5-6x</td><td>~35% premium</td><td><span class="badge badge-red">EXPENSIVE</span></td></tr>
+      <tr><td>EV/EBITDA (post-Ind AS)</td><td>~18-20x</td><td>~20-25x (CDR peers)</td><td>In-line to slight discount</td><td><span class="badge badge-watch">FAIR</span></td></tr>
+      <tr><td>EV/EBITDA (pre-Ind AS)</td><td>~13x</td><td>~12-15x</td><td>In-line</td><td><span class="badge badge-watch">FAIR</span></td></tr>
+      <tr><td>EV/Revenue</td><td>~2.1x</td><td>~2.5-3x</td><td>Slight discount</td><td><span class="badge badge-green">MILD DISCOUNT</span></td></tr>
+      <tr><td>Mkt Cap/Restaurant</td><td>~₹10 Cr/restaurant</td><td>₹15-20 Cr (JUBLFOOD)</td><td>~50% discount</td><td><span class="badge badge-buy">DISCOUNT</span></td></tr>
+    </table></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-header">PE Band Analysis — Historical</div>
+      <p style="color:var(--text3);font-size:13px;margin-bottom:8px;">PE not meaningful given persistent losses. P/B band used as proxy.</p>
+      <div class="chart-wrap"><canvas id="pbBandChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-header">Peer Valuation Matrix (EV/EBITDA)</div>
+      <div class="chart-wrap"><canvas id="peerValChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-header">Bear / Base / Bull Valuation Scenarios</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Scenario</th><th>FY27E Revenue</th><th>FY27E Pre-Ind AS EBITDA%</th><th>EV/EBITDA Applied</th><th>Implied EV</th><th>Target Price</th><th>vs CMP ₹670</th></tr>
+      <tr><td><span class="badge badge-red">Bear</span></td><td>₹1,450 Cr</td><td>7%</td><td>10x</td><td>₹1,015 Cr</td><td>~₹380</td><td class="red-text">-43%</td></tr>
+      <tr class="row-highlight"><td><span class="badge badge-watch">Base</span></td><td>₹1,650 Cr</td><td>9%</td><td>12x</td><td>₹1,782 Cr</td><td>~₹550</td><td class="amber-text">-18%</td></tr>
+      <tr><td><span class="badge badge-buy">Bull</span></td><td>₹1,800 Cr</td><td>11%</td><td>14x</td><td>₹2,772 Cr</td><td>~₹850</td><td class="green-text">+27%</td></tr>
+    </table></div>
+    <p class="footnote">* Pre-Ind AS EBITDA excludes lease costs re-added by Ind AS 116. EV = Enterprise Value = Market Cap + Net Debt (excl. lease liabilities). Target price calculated after subtracting ₹90 Cr net debt and adding back ₹20 Cr cash.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">Sector Premium / Discount Framework</div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">Premium Deserved: Category Creator in Barbeque CDR</div><div class="event-note">No direct national competitor in the live-grill format. Category monopoly justifies 10-15% premium to CDR peers on EV/EBITDA.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">Premium Deserved: Negative Working Capital + Strong FCF</div><div class="event-note">FCF-positive despite accounting losses is structurally sound. ₹94 Cr FCF at ₹2,518 Cr mkt cap = 3.7% FCF yield — not unreasonable for a growth name.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">Discount Warranted: Persistent PAT Losses (8 of 10 years)</div><div class="event-note">Business has not been consistently profitable. Equity value has been eroded; reserves fell ₹91 Cr in 2 years. Risk premium is non-trivial.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">Discount Warranted: 103% 1-Year Rally Pricing in Recovery</div><div class="event-note">At ₹670, the stock prices in base-case FY27 execution with margin of safety. A miss → sharp de-rating. Asymmetric risk/reward.</div></div></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 9: THESIS -->
+<div class="tab-pane" id="tab-9">
+  <div class="card">
+    <div class="section-header">Investment Thesis</div>
+    <h3 style="font-size:17px;margin-bottom:12px;color:var(--navy);">Why This Stock</h3>
+    <p style="color:var(--text2);margin-bottom:14px;">United Foodbrands is India's only national scale operator in the barbeque casual dining segment — a category it effectively created and continues to own. With 200+ Barbeque Nation outlets and no credible national rival in the live-grill format, this is a quasi-monopoly in a niche that attracts aspirational diners across Tier-1 through Tier-3 cities. The rebranding to United Foodbrands signals an important strategic evolution: from a single-brand restaurant company to a multi-concept F&B holdco with growth options in premium dining (SALT, Toscano) and delivery-first formats (UBQ). This optionality — underappreciated by most analysts — could re-rate the stock over a 3-5 year horizon.</p>
+    <h3 style="font-size:17px;margin-bottom:12px;color:var(--navy);">Why Now — The Inflection Argument</h3>
+    <p style="color:var(--text2);margin-bottom:14px;">The SSSG trajectory has genuinely inflected. After six consecutive quarters of flat/negative same-store sales growth (FY25 SSSG: -3.8%), Q3FY26 delivered +8.2% and Q4FY26 delivered +14.4% — both volume-led, not price-led. The 47% dine-in cover growth in Barbeque Nation India (Q4FY26) is the highest in the company's listed history. Revenue hit a record ₹360 Cr in Q4FY26, and FY26 total revenue of ₹1,339 Cr is the highest ever. The business is operationally recovering. Management's FY27 guidance of 22-25% revenue growth and 40 new stores is ambitious but, for the first time in 3 years, appears credible given the Q3/Q4 execution.</p>
+    <h3 style="font-size:17px;margin-bottom:12px;color:var(--navy);">What the Market May Be Missing</h3>
+    <p style="color:var(--text2);margin-bottom:14px;">The market is focused on the reported PAT loss of ₹62 Cr (FY26) and missing two things: (1) FCF is strongly positive at ₹94 Cr — the business generates real cash, with ₹223 Cr CFO. The reported loss is largely an accounting artifact of Ind AS 116 lease depreciation (₹190 Cr) and interest (₹86 Cr) on right-of-use assets. Remove Ind AS 116 effects and the business is pre-tax profitable at the operating level. (2) The market/restaurant count valuation (~₹10 Cr per restaurant vs ₹15-20 Cr for JUBLFOOD) suggests 40-50% upside in a bull scenario where 425 restaurants are achieved by FY30.</p>
+    <h3 style="font-size:17px;margin-bottom:12px;color:var(--navy);">What Needs to Go Right</h3>
+    <p style="color:var(--text2);margin-bottom:14px;">Three things must go right for the thesis to work: (1) SSSG must sustain at 9-10%+ into H1 FY27 — management has flagged H2 caution due to a tough base. (2) Gross margins must recover toward 68-69% from 67% as value campaigns unwind. (3) The 40 new stores in FY27 must be executed without excessive cost overruns, and must begin maturing within 18 months. Any failure on these three fronts — particularly the SSSG sustainability — and the stock's 103% YoY rally becomes vulnerable to sharp correction.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">Key Monitorables</div>
+    <div class="table-scroll"><table class="scenario-table monitorable-table">
+      <tr><th>Metric</th><th>Target (Bull)</th><th>Frequency</th><th>Red Flag Level</th></tr>
+      <tr><td>SSSG (Barbeque Nation India)</td><td>&gt;9%</td><td>Quarterly</td><td>&lt;5% for 2 consecutive quarters</td></tr>
+      <tr><td>Gross Margin</td><td>&gt;68%</td><td>Quarterly</td><td>&lt;65% sustained</td></tr>
+      <tr><td>Pre-Ind AS EBITDA Margin</td><td>&gt;9% FY27</td><td>Quarterly</td><td>&lt;7%</td></tr>
+      <tr><td>New Store Openings</td><td>35-40 in FY27</td><td>Half-yearly</td><td>&lt;25 by H1 FY27</td></tr>
+      <tr><td>Restaurant Count (total)</td><td>300+ by Mar 2027</td><td>Quarterly</td><td>&lt;270 by Sep 2026</td></tr>
+      <tr><td>FCF</td><td>&gt;₹80 Cr/year</td><td>Annual</td><td>FCF turning negative</td></tr>
+      <tr><td>ICRA Rating</td><td>[A] Stable</td><td>Annual</td><td>Downgrade to [A-] / Negative watch</td></tr>
+      <tr><td>Promoter Pledge %</td><td>&lt;1% (current 0.64%)</td><td>Quarterly</td><td>&gt;5% pledged stake</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="section-header">Exit Criteria (Sell Triggers)</div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">SSSG Falls Below 5% for Two Consecutive Quarters</div><div class="event-note">Would indicate the Q3/Q4 FY26 recovery was seasonal/promotional rather than structural.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">ICRA Downgrades to [A-] or Places on Negative Watch</div><div class="event-note">Would signal balance sheet stress and potentially trigger covenant issues on term debt.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">Debt-Funded M&A Exceeding ₹150 Cr Without Clear Payback</div><div class="event-note">United Foodbrands rebranding raises acquisition risk; any leveraged deal without clear revenue accretion is a red flag.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">PAT Loss Widens in FY27 Beyond -₹60 Cr</div><div class="event-note">FY26 loss was ₹62 Cr; FY27 consensus expects -₹28-30 Cr. Any deterioration vs FY26 is a fundamental miss.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">FCF Turns Negative</div><div class="event-note">If CFO falls below ₹130 Cr (baseline), growth capex cannot be self-funded and dilutive equity issuance becomes likely.</div></div></div>
+  </div>
+  <div style="text-align:center;padding:20px;"><span class="badge badge-watch" style="font-size:18px;padding:12px 30px;">VERDICT: WATCH — Promising Recovery, Valuation Demands Proof</span></div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 10: RISKS -->
+<div class="tab-pane" id="tab-10">
+  <div class="card">
+    <div class="section-header">Risk Matrix</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Risk</th><th>Category</th><th>Probability</th><th>Impact</th><th>Mitigation</th></tr>
+      <tr><td>SSSG reversal — H2 FY27 base effect</td><td>Execution</td><td><span class="risk-H">HIGH</span></td><td><span class="risk-H">HIGH</span></td><td>Volume campaigns, culinary innovation, loyalty program</td></tr>
+      <tr><td>Valuation overshoot — stock re-rates down</td><td>Market</td><td><span class="risk-H">HIGH</span></td><td><span class="risk-H">HIGH</span></td><td>Fundamental de-risking as PAT improves</td></tr>
+      <tr><td>ICRA rating downgrade</td><td>Governance</td><td><span class="risk-M">MEDIUM</span></td><td><span class="risk-H">HIGH</span></td><td>FCF improvement; no debt-funded capex</td></tr>
+      <tr><td>New store margin drag (40 openings FY27)</td><td>Execution</td><td><span class="risk-H">HIGH</span></td><td><span class="risk-M">MEDIUM</span></td><td>Disciplined site selection; phased opening plan</td></tr>
+      <tr><td>Food inflation — gross margin pressure</td><td>Macro</td><td><span class="risk-M">MEDIUM</span></td><td><span class="risk-M">MEDIUM</span></td><td>Annual menu price revisions; supply chain optimization</td></tr>
+      <tr><td>QSR competition — delivery format disruption</td><td>Competition</td><td><span class="risk-M">MEDIUM</span></td><td><span class="risk-M">MEDIUM</span></td><td>Barbeque Nation brand moat; UBQ delivery format</td></tr>
+      <tr><td>Middle East geopolitical risk</td><td>Macro</td><td><span class="risk-M">MEDIUM</span></td><td><span class="risk-M">MEDIUM</span></td><td>Limited to ~9% revenue; India-heavy exposure</td></tr>
+      <tr><td>Parent group support obligations (SHL)</td><td>Governance</td><td><span class="risk-L">LOW</span></td><td><span class="risk-H">HIGH</span></td><td>ICRA explicitly monitors; promoter group discipline</td></tr>
+      <tr><td>Promoter stake dilution / pledge</td><td>Governance</td><td><span class="risk-L">LOW</span></td><td><span class="risk-M">MEDIUM</span></td><td>Current pledge 0.64% — low risk; monitor quarterly</td></tr>
+      <tr><td>Regulatory — GST reclassification for CDR</td><td>Regulatory</td><td><span class="risk-L">LOW</span></td><td><span class="risk-H">HIGH</span></td><td>Industry-wide issue; lobbying through NRAI</td></tr>
+    </table></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-header">Probability × Impact Heatmap</div>
+      <div style="margin-top:8px;">
+        <div style="display:flex;gap:4px;margin-bottom:4px;">
+          <div style="width:60px;font-size:11px;color:var(--text3);padding-top:8px;">HIGH P</div>
+          <div class="heat-cell heat-H-L" style="flex:1;">SSSG H2<br>New Store Drag</div>
+          <div class="heat-cell heat-H-M" style="flex:1;">—</div>
+          <div class="heat-cell heat-H-H" style="flex:1;">Valuation<br>Overshoot</div>
+        </div>
+        <div style="display:flex;gap:4px;margin-bottom:4px;">
+          <div style="width:60px;font-size:11px;color:var(--text3);padding-top:8px;">MED P</div>
+          <div class="heat-cell heat-M-L" style="flex:1;">Food Inflation<br>QSR Comp</div>
+          <div class="heat-cell heat-M-M" style="flex:1;">Intl Geo Risk</div>
+          <div class="heat-cell heat-M-H" style="flex:1;">ICRA Downgrade</div>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <div style="width:60px;font-size:11px;color:var(--text3);padding-top:8px;">LOW P</div>
+          <div class="heat-cell heat-L-L" style="flex:1;">—</div>
+          <div class="heat-cell heat-L-M" style="flex:1;">Promoter Pledge</div>
+          <div class="heat-cell heat-L-H" style="flex:1;">GST Risk<br>Parent Support</div>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:4px;">
+          <div style="width:60px;"></div>
+          <div style="flex:1;text-align:center;font-size:11px;color:var(--text3);">LOW I</div>
+          <div style="flex:1;text-align:center;font-size:11px;color:var(--text3);">MED I</div>
+          <div style="flex:1;text-align:center;font-size:11px;color:var(--text3);">HIGH I</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header">Top 3 Risks — Expanded</div>
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700;font-size:14px;color:var(--red);">1. SSSG H2 FY27 Toughening Base</div>
+        <p style="font-size:13px;color:var(--text2);margin-top:4px;">Q3FY26 (+8.2%) and Q4FY26 (+14.4%) set a very high bar. Management guided "mid-single to early double-digit SSSG for FY27 full year, but cautious about H2." If SSSG softens to 3-5% in Q3/Q4 FY27, the market narrative reverses and the stock could give back 30-40% of its rally.</p>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700;font-size:14px;color:var(--red);">2. Valuation Overshoot Post 103% Rally</div>
+        <p style="font-size:13px;color:var(--text2);margin-top:4px;">The stock was at ₹172 in June 2025. At ₹670, it prices in base-case recovery perfectly. There is little cushion for disappointment. EPS miss risk is high (30% miss in FY26). The stock's 8.1x P/B for a loss-making entity is hard to defend without PAT visibility.</p>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:14px;color:var(--amber);">3. ICRA Negative Outlook → Possible Downgrade</div>
+        <p style="font-size:13px;color:var(--text2);margin-top:4px;">Outlook revised Negative in Oct 2025. Downgrade to [A-] would raise borrowing costs, potentially trigger covenant reviews, and signal to the market that the balance sheet is under stress. Watch for FY27 leverage metrics: ICRA's trigger is debt/EBITDA &gt;3.8x sustained.</p>
+      </div>
+    </div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 11: CONCALL -->
+<div class="tab-pane" id="tab-11">
+  <div class="concall-card">
+    <div class="concall-header">
+      <span style="font-weight:700;font-size:15px;">Q4 & FY26 Earnings Call — May 19, 2026</span>
+      <span class="badge badge-confident">CONFIDENT</span>
+    </div>
+    <div class="section-header">Key Management Highlights</div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">✅ Q4FY26 Revenue ₹360 Cr — Highest-Ever Q4 Revenue</div><div class="event-note">23.1% YoY growth driven by 47% dine-in volume growth in Barbeque Nation India. SSSG +14.4% — strongest in company history.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">✅ FY27 Guidance: 22-25% Revenue Growth, 40 New Stores</div><div class="event-note">Targets 300+ restaurant network by FY27-end. 11 units already under construction. FY30 target: 400-425 restaurants.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">✅ Premium CDR (SALT, Toscano) +23% Revenue Growth in Q4</div><div class="event-note">Premium segment scaling rapidly; 15 outlets now. Margin accretive at maturity per management.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">⚠️ Gross Margins Compressed ~300bps from Culinary Initiatives</div><div class="event-note">Value campaigns and new business mix (delivery, new segments) diluted gross margins from 68-69% to ~67%. Expected to stabilize at 67-68% per management.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">⚠️ Backend Costs +100bps as % Revenue — Structural Investment</div><div class="event-note">Investments in central capabilities (tech, supply chain) increased overhead. Management views as one-time investments for scale.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">⚠️ H2 FY27 SSSG Caution — Tough Comparable Base</div><div class="event-note">CEO Rahul Agrawal: "H2 FY27 will face a strong base; we are cautious about sustaining double-digit SSSG in the back half."</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">❌ No PAT Breakeven Guidance Given</div><div class="event-note">Despite strong revenue growth, management did not guide for PAT profitability in FY27. FY26 full year loss was ₹62 Cr.</div></div></div>
+  </div>
+
+  <div class="concall-card">
+    <div class="concall-header">
+      <span style="font-weight:700;font-size:15px;">Q3FY26 Earnings Call — January 30, 2026</span>
+      <span class="badge badge-confident">POSITIVE SHIFT</span>
+    </div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">✅ Q3 Record Revenue ₹377 Cr — +14.5% YoY, SSSG +8.2%</div><div class="event-note">First strong volume-led growth quarter in 6 quarters. Management called it an "inflection point."</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">✅ Restaurant Operating Margin (ROM) Expected 17-18% at Maturity</div><div class="event-note">CEO guided mature portfolio ROM improving to 17-18% as gross margins improve and new stores season.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">⚠️ International Operations Facing Currency Headwinds</div><div class="event-note">Middle East currency depreciation weighing on translated revenue; UAE/KSA operations facing macro uncertainty.</div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">Notable Analyst Q&A — Q4FY26 Concall</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Analyst Question</th><th>Management Answer</th><th>Investment Implication</th></tr>
+      <tr><td>H1 vs H2 FY27 SSSG trajectory?</td><td>"H1 continues Q4 momentum; H2 we're cautious given strong FY26 base." (CEO Rahul Agrawal)</td><td class="amber-text">SSSG sustainability risk is real; H2 FY27 a key watch point</td></tr>
+      <tr><td>ROM expectation for new vs mature restaurants?</td><td>"Mature stores target 17-18% ROM. New stores drag by 200-300bps for 12-24 months."</td><td class="amber-text">40 new stores in FY27 will compress near-term consolidated margins</td></tr>
+      <tr><td>When will PAT turn positive?</td><td>Management avoided committing to a timeline; focused on EBITDA margin recovery first.</td><td class="red-text">No visibility on PAT breakeven — structural concern for equity investors</td></tr>
+      <tr><td>M&A plans under United Foodbrands?</td><td>"We are actively evaluating opportunities. Willow Gourmet is the first step. Capital-light approach preferred."</td><td class="green-text">Positive signal — M&A optionality real but management disciplined on capital</td></tr>
+    </table></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 12: CAPITAL ALLOCATION -->
+<div class="tab-pane" id="tab-12">
+  <div class="card">
+    <div class="section-header">Capex Trend (₹ Crore)</div>
+    <div class="chart-wrap"><canvas id="capexChart"></canvas></div>
+    <p class="footnote">* Capex primarily restaurant fitouts (₹1-1.5 Cr/new store) + maintenance capex + IT investments. FY26 capex estimated ₹125-128 Cr. FY27 guided ~₹130-150 Cr for 40 new stores.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-header">CFO / PAT Ratio — Cash Conversion Quality</div>
+      <div class="chart-wrap"><canvas id="cfoPATChart"></canvas></div>
+      <p class="footnote">* CFO/PAT &gt;100% means operating cash exceeds accounting profits — positive quality signal despite losses (Ind AS 116 depreciation non-cash).</p>
+    </div>
+    <div class="card">
+      <div class="section-header">D/E Ratio Trend (post-Ind AS)</div>
+      <div class="chart-wrap"><canvas id="deChart"></canvas></div>
+      <p class="footnote">* D/E rising primarily due to lease liability capitalization under Ind AS 116 — not indicative of traditional financial leverage. Actual term debt is ~₹100-150 Cr.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-header">Dividend History</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Year</th><th>DPS (₹)</th><th>Payout %</th><th>Yield (on CMP)</th></tr>
+      <tr><td>FY17</td><td>0</td><td>0%</td><td>0%</td></tr>
+      <tr><td>FY18 – FY26</td><td>0</td><td>0%</td><td>0%</td></tr>
+      <tr class="row-highlight"><td>FY27E</td><td>0 (expected)</td><td>N/A</td><td>0%</td></tr>
+    </table></div>
+    <p style="color:var(--text3);font-size:13px;margin-top:8px;">No dividends since FY17 (₹1.5/share, 33% payout). Company retaining all cash for expansion. No dividend expected until PAT profitability is sustained.</p>
+  </div>
+  <div class="card">
+    <div class="section-header">ROCE vs WACC Assessment</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Metric</th><th>FY23</th><th>FY24</th><th>FY25</th><th>FY26</th><th>FY27E (Base)</th></tr>
+      <tr><td>ROCE (%)</td><td>9%</td><td>6%</td><td>5%</td><td>1.52%</td><td>~5-6%</td></tr>
+      <tr><td>Estimated WACC (%)</td><td>~11%</td><td>~11%</td><td>~11%</td><td>~11%</td><td>~11%</td></tr>
+      <tr><td>ROCE – WACC Spread</td><td class="red-text">-2%</td><td class="red-text">-5%</td><td class="red-text">-6%</td><td class="red-text">-9.5%</td><td class="amber-text">~-5%</td></tr>
+    </table></div>
+    <p class="footnote">* ROCE has been consistently below WACC since FY18, indicating economic value destruction. Bull case requires ROCE to reach 10-12% — achievable only with PAT profitability at scale of 300+ restaurants. WACC estimated at 11% (cost of equity ~14%, pre-tax cost of debt ~8.5%, capital structure 60:40 equity/debt).</p>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 13: OWNERSHIP -->
+<div class="tab-pane" id="tab-13">
+  <div class="ownership-card">
+    <div class="own-item">
+      <div class="own-label">Promoters</div>
+      <div class="own-value amber-text">34.60%</div>
+      <div style="font-size:12px;color:var(--text3);">Mar 2026</div>
+    </div>
+    <div class="own-item">
+      <div class="own-label">FIIs</div>
+      <div class="own-value">9.66%</div>
+      <div style="font-size:12px;color:var(--red);">↓ from 17.97% (Jun 23)</div>
+    </div>
+    <div class="own-item">
+      <div class="own-label">DIIs</div>
+      <div class="own-value">16.73%</div>
+      <div style="font-size:12px;color:var(--red);">↓ from 25.15% (Sep 23)</div>
+    </div>
+    <div class="own-item">
+      <div class="own-label">Public</div>
+      <div class="own-value green-text">39.01%</div>
+      <div style="font-size:12px;color:var(--green);">↑ from 23.72% (Jun 23)</div>
+    </div>
+    <div class="own-item">
+      <div class="own-label">Pledge %</div>
+      <div class="own-value green-text">~0.64%</div>
+      <div style="font-size:12px;color:var(--text3);">Low risk</div>
+    </div>
+    <div class="own-item">
+      <div class="own-label">No. of Shareholders</div>
+      <div class="own-value">36,426</div>
+      <div style="font-size:12px;color:var(--text3);">Mar 2026</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">Promoter Shareholding Trend (8 Quarters)</div>
+    <div class="chart-wrap"><canvas id="promoterTrendChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">FII + DII Trend (8 Quarters)</div>
+    <div class="chart-wrap"><canvas id="fiiDIIChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">Top Institutional Holders</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Holder</th><th>Type</th><th>Approx. % Holding</th><th>Notes</th></tr>
+      <tr><td>Sayaji Housekeeping Services Ltd</td><td>Promoter Group</td><td>~29.69%</td><td>SHL subsidiary; primary promoter entity</td></tr>
+      <tr><td>Jubilant FoodWorks Ltd</td><td>Strategic Public Investor</td><td>~9.34%</td><td>Strategic restaurant sector investor</td></tr>
+      <tr><td>Various Mutual Funds</td><td>DII</td><td>~16.73% (combined)</td><td>Declining from 25% peak in Sep 2023</td></tr>
+      <tr><td>Foreign Portfolio Investors</td><td>FII</td><td>~9.66%</td><td>Significantly reduced from 18% in 2023</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">Ownership Quality Assessment</div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">FII Exodus — From 18% to 9.7% in 3 Years</div><div class="event-note">Foreign institutional investors have halved their holding since Jun 2023, reflecting concerns about persistent losses and leverage. This is a structural quality concern.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--red);"></div><div class="event-body"><div class="event-headline">DII Reduction — From 25% to 16.7%</div><div class="event-note">Mutual funds have been consistent sellers; likely driven by loss-making P&L and ICRA Negative outlook. Recent Q3/Q4 recovery may slow further selling.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--green);"></div><div class="event-body"><div class="event-headline">Promoter Marginally Increasing Stake (+0.84% via open market purchases)</div><div class="event-note">Three promoter group members (A.Y. Dhanani, Z.Y. Dhanani, A.R. Dhanani) acquired 3,23,894 shares, increasing stake to 34.56%. Skin-in-the-game positive signal.</div></div></div>
+    <div class="event-row"><div class="timeline-dot" style="background:var(--amber);"></div><div class="event-body"><div class="event-headline">Low Promoter Holding at 34.6% — Relatively Weak Control</div><div class="event-note">Below 51% promoter threshold. Jubilant FoodWorks' 9.34% strategic stake adds governance complexity but also a credible institutional anchor.</div></div></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<!-- TAB 14: EVENTS -->
+<div class="tab-pane" id="tab-14">
+  <div class="card">
+    <div class="section-header">Key Events Timeline — Last 12 Months</div>
+    <div class="event-row"><div class="event-date">Jun 2026</div><div class="event-body"><div class="event-headline"><span class="badge badge-green">Legal</span> &nbsp; Tax Demand AY2023-24 (₹8.63 Cr) Reduced to Nil</div><div class="event-note">Rectification order reversed the demand. Positive legal resolution removes contingent liability.</div></div></div>
+    <div class="event-row"><div class="event-date">Jun 2026</div><div class="event-body"><div class="event-headline"><span class="badge badge-medium">IR</span> &nbsp; Investor Meets Scheduled with Avener Capital, Multiple Institutions</div><div class="event-note">Multiple investor meetings in Jun 2026 — management actively marketing the recovery story to institutional investors.</div></div></div>
+    <div class="event-row"><div class="event-date">Jun 2026</div><div class="event-body"><div class="event-headline"><span class="badge badge-low">Legal</span> &nbsp; NCLT Approves Amalgamation of Blue Planet Foods with Red Apple Kitchen</div><div class="event-note">Subsidiary restructuring effective Apr 1, 2024. Simplifies group structure.</div></div></div>
+    <div class="event-row"><div class="event-date">May 2026</div><div class="event-body"><div class="event-headline"><span class="badge badge-buy">Results</span> &nbsp; Q4FY26 Results — Revenue ₹360 Cr (+23.1%), SSSG +14.4%</div><div class="event-note">Highest-ever Q4 revenue. Loss narrows to ₹13.4 Cr from ₹20.2 Cr in Q4FY25. FY27 guidance: 22-25% growth, 40 stores.</div></div></div>
+    <div class="event-row"><div class="event-date">Jan 2026</div><div class="event-body"><div class="event-headline"><span class="badge badge-buy">Results</span> &nbsp; Q3FY26 Results — Record Revenue ₹377 Cr, SSSG +8.2%</div><div class="event-note">First strong SSSG in 6 quarters. 14.5% YoY revenue growth. Loss: ₹7.1 Cr vs profit ₹4.5 Cr in Q3FY25.</div></div></div>
+    <div class="event-row"><div class="event-date">Dec 2025</div><div class="event-body"><div class="event-headline"><span class="badge badge-medium">Mgmt</span> &nbsp; CEO Rahul Agrawal Re-appointed (5-Year Term to Dec 2030)</div><div class="event-note">AGM-approved. Leadership continuity is a positive signal for investors tracking strategy execution.</div></div></div>
+    <div class="event-row"><div class="event-date">Nov 2025</div><div class="event-body"><div class="event-headline"><span class="badge badge-medium">Results</span> &nbsp; Q2FY26 — Revenue ₹305 Cr, SSSG -2.2% (Navratri impact)</div><div class="event-note">Weak quarter due to seasonal factors (Navratri non-veg impact). 6 net new restaurants added. Loss: ₹22.2 Cr.</div></div></div>
+    <div class="event-row"><div class="event-date">Nov 2025</div><div class="event-body"><div class="event-headline"><span class="badge badge-medium">Mgmt</span> &nbsp; Vipul Goel Appointed COO (effective Jul 2025)</div><div class="event-note">15+ years FMCG/e-commerce background. Operational upgrade expected to drive process discipline and cost optimization.</div></div></div>
+    <div class="event-row"><div class="event-date">Oct 2025</div><div class="event-body"><div class="event-headline"><span class="badge badge-reduce">Rating</span> &nbsp; ICRA Revises Outlook to Negative — [ICRA]A (Negative)</div><div class="event-note">Total rated amount increased (₹70.5 Cr → ₹95.5 Cr) but Stable → Negative outlook revision signals headwinds. WACC implication.</div></div></div>
+    <div class="event-row"><div class="event-date">Sep 2025</div><div class="event-body"><div class="event-headline"><span class="badge badge-optionality">Corporate</span> &nbsp; Company Renames to United Foodbrands Limited</div><div class="event-note">Strategic rebranding from Barbeque-Nation Hospitality Ltd. Signals multi-brand F&B holdco ambition.</div></div></div>
+    <div class="event-row"><div class="event-date">Aug 2025</div><div class="event-body"><div class="event-headline"><span class="badge badge-medium">Results</span> &nbsp; Q1FY26 — Revenue ₹297 Cr (-2.8% YoY), SSSG -3.4%</div><div class="event-note">Loss widens to ₹16.7 Cr. Weak start to FY26 — reflected in stock at ₹170s low.</div></div></div>
+    <div class="event-row"><div class="event-date">Jun 2025</div><div class="event-body"><div class="event-headline"><span class="badge badge-optionality">M&A</span> &nbsp; Full Acquisition of Willow Gourmet Targeted (51% stake acquired Feb 2025)</div><div class="event-note">First M&A under United Foodbrands umbrella. New brand entry; full consolidation targeted by Jun 2025.</div></div></div>
+  </div>
+  <div class="card">
+    <div class="section-header">Upcoming Catalysts</div>
+    <div class="table-scroll"><table class="scenario-table">
+      <tr><th>Date (Est.)</th><th>Event</th><th>Expected Impact</th></tr>
+      <tr><td>Jul 31, 2026</td><td>Q1FY27 Results</td><td>CRITICAL — Will confirm if SSSG momentum continues in H1 FY27. Market consensus: SSSG 10-12% given low Q1FY26 base (-3.4%).</td></tr>
+      <tr><td>Sep 2026</td><td>Annual General Meeting FY26</td><td>New store opening update, management commentary on FY27 progress.</td></tr>
+      <tr><td>FY27 (Ongoing)</td><td>40 New Restaurant Openings</td><td>Watch H1 FY27 — 11 units already under construction per Q4FY26 concall.</td></tr>
+      <tr><td>Nov 2026</td><td>Q2FY27 Results</td><td>First anniversary of Q2FY26 low base (SSSG -2.2%); should be favorable.</td></tr>
+      <tr><td>TBD</td><td>ICRA Rating Review</td><td>Next annual review. Outlook reversal to Stable would be a positive catalyst.</td></tr>
+      <tr><td>TBD</td><td>Potential M&A Announcement under United Foodbrands</td><td>Management actively evaluating brands. Any accretive acquisition could re-rate the holdco narrative.</td></tr>
+    </table></div>
+  </div>
+  <div class="disclaimer">⚠️ Data sourced from public sources for analytical purposes only. Not SEBI-registered investment advice.</div>
+</div>
+
+<script>
+function showTab(n) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + n).classList.add('active');
+  document.querySelectorAll('.nav button')[n].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.querySelector('.toggle-btn');
+  if (html.getAttribute('data-theme') === 'dark') {
+    html.setAttribute('data-theme', 'light');
+    btn.textContent = '🌙 Dark';
+  } else {
+    html.setAttribute('data-theme', 'dark');
+    btn.textContent = '☀️ Light';
+  }
+  Chart.helpers.each(Chart.instances, c => c.update());
+}
+
+function tc() {
+  return getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#1A202C';
+}
+
+Chart.defaults.font.size = 13;
+
+// Tab 2 — Segment Revenue
+const segRevCtx = document.getElementById('segRevChart');
+if (segRevCtx) {
+  new Chart(segRevCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['BBQ Nation India', 'Premium CDR (SALT/Toscano)', 'International', 'UBQ/Delivery'],
+      datasets: [{ data: [72, 12, 9, 7], backgroundColor: ['#E8701A','#1D4ED8','#16A34A','#D97706'], borderWidth: 2 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 13 } } }, title: { display: true, text: 'Estimated Revenue Mix FY26' } } }
+  });
+}
+
+// Tab 3 — Market Share
+const msCtx = document.getElementById('marketShareChart');
+if (msCtx) {
+  new Chart(msCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['UFBL (BBQ Nation)', 'Jubilant FoodWorks', 'Devyani Intl', 'Sapphire Foods', 'Others'],
+      datasets: [{ data: [18, 35, 12, 10, 25], backgroundColor: ['#E8701A','#1D4ED8','#16A34A','#D97706','#94A3B8'], borderWidth: 2 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 12 } } }, title: { display: true, text: 'Organized CDR Revenue Share (Est.)' } } }
+  });
+}
+
+// Tab 4 — Rev & EBITDA
+const reCtx = document.getElementById('revEbitdaChart');
+if (reCtx) {
+  new Chart(reCtx, {
+    type: 'bar',
+    data: {
+      labels: ['FY17','FY18','FY19','FY20','FY21','FY22','FY23','FY24','FY25','FY26'],
+      datasets: [
+        { label: 'Revenue (₹ Cr)', data: [503,586,739,847,507,861,1234,1255,1233,1339], backgroundColor: 'rgba(29,78,216,0.7)', yAxisID: 'y' },
+        { label: 'EBITDA (₹ Cr)', data: [64,124,129,164,46,134,231,212,211,193], backgroundColor: 'rgba(232,112,26,0.8)', yAxisID: 'y' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 13 } } } }, scales: { y: { ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 4 — EBITDA margin
+const margCtx = document.getElementById('marginChart');
+if (margCtx) {
+  new Chart(margCtx, {
+    type: 'bar',
+    data: {
+      labels: ['FY17','FY18','FY19','FY20','FY21','FY22','FY23','FY24','FY25','FY26'],
+      datasets: [{ label: 'EBITDA Margin (%)', data: [13,21,17,19,9,16,19,17,17,14], backgroundColor: ['rgba(22,163,74,.7)','rgba(22,163,74,.7)','rgba(22,163,74,.7)','rgba(22,163,74,.7)','rgba(220,38,38,.7)','rgba(22,163,74,.7)','rgba(22,163,74,.7)','rgba(22,163,74,.7)','rgba(22,163,74,.7)','rgba(217,119,6,.7)'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 13 } } } }, scales: { y: { min: 0, max: 25, ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 4 — ROE ROCE
+const rrCtx = document.getElementById('roeRoceChart');
+if (rrCtx) {
+  new Chart(rrCtx, {
+    type: 'line',
+    data: {
+      labels: ['FY17','FY18','FY19','FY20','FY21','FY22','FY23','FY24','FY25','FY26'],
+      datasets: [
+        { label: 'ROE (%)', data: [6,-4,-30,-100,-30,-7,5,-3,-7,-18], borderColor: '#DC2626', backgroundColor: 'rgba(220,38,38,.1)', tension: 0.3, fill: false },
+        { label: 'ROCE (%)', data: [15,13,6,5,-4,3,9,6,5,2], borderColor: '#E8701A', backgroundColor: 'rgba(232,112,26,.1)', tension: 0.3, fill: false }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 13 } } } }, scales: { y: { ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 8 — P/B band
+const pbCtx = document.getElementById('pbBandChart');
+if (pbCtx) {
+  new Chart(pbCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Historical Low', '3Y Average', '5Y Average', 'Current (FY26)'],
+      datasets: [{ label: 'P/B Ratio', data: [1.5, 3.2, 4.1, 8.1], backgroundColor: ['#16A34A','#D97706','#E8701A','#DC2626'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 8 — Peer val
+const pvCtx = document.getElementById('peerValChart');
+if (pvCtx) {
+  new Chart(pvCtx, {
+    type: 'bar',
+    data: {
+      labels: ['UFBL\n(pre-Ind AS)', 'Jubilant\nFoodWorks', 'Devyani\nIntl', 'Sapphire\nFoods', 'Westlife\nFoodworld', 'RBA'],
+      datasets: [{ label: 'EV/EBITDA (x)', data: [13, 28, 22, 18, 20, 16], backgroundColor: ['#E8701A','#1D4ED8','#16A34A','#D97706','#7C3AED','#94A3B8'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: 'Peer EV/EBITDA Comparison (approx.)' } }, scales: { y: { ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 12 — Capex
+const capCtx = document.getElementById('capexChart');
+if (capCtx) {
+  new Chart(capCtx, {
+    type: 'bar',
+    data: {
+      labels: ['FY22','FY23','FY24','FY25','FY26','FY27E'],
+      datasets: [{ label: 'Capex (₹ Cr)', data: [90,152,106,90,128,145], backgroundColor: ['rgba(29,78,216,.7)','rgba(29,78,216,.7)','rgba(29,78,216,.7)','rgba(29,78,216,.7)','rgba(232,112,26,.8)','rgba(100,100,100,.5)'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 13 } } } }, scales: { y: { ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 12 — CFO/PAT
+const cfCtx = document.getElementById('cfoPATChart');
+if (cfCtx) {
+  new Chart(cfCtx, {
+    type: 'line',
+    data: {
+      labels: ['FY22','FY23','FY24','FY25','FY26'],
+      datasets: [{ label: 'CFO (₹ Cr)', data: [60,228,221,193,223], borderColor: '#16A34A', tension: 0.3, fill: false }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 13 } } } }, scales: { y: { ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 12 — D/E
+const deCtx = document.getElementById('deChart');
+if (deCtx) {
+  new Chart(deCtx, {
+    type: 'line',
+    data: {
+      labels: ['FY20','FY21','FY22','FY23','FY24','FY25','FY26'],
+      datasets: [{ label: 'Reported D/E (post-Ind AS)', data: [98, 2.5, 1.6, 1.7, 1.8, 2.2, 2.8], borderColor: '#DC2626', tension: 0.3, fill: false }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 13 } } } }, scales: { y: { ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 13 — Promoter trend
+const promCtx = document.getElementById('promoterTrendChart');
+if (promCtx) {
+  new Chart(promCtx, {
+    type: 'line',
+    data: {
+      labels: ['Jun 23','Sep 23','Dec 23','Mar 24','Jun 24','Sep 24','Dec 24','Mar 25','Jun 25','Sep 25','Dec 25','Mar 26'],
+      datasets: [{ label: 'Promoter %', data: [33.79,33.77,33.73,33.71,33.71,33.56,33.55,33.72,33.74,33.74,34.57,34.60], borderColor: '#E8701A', tension: 0.3, fill: false, pointRadius: 4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 13 } } } }, scales: { y: { min: 33, max: 36, ticks: { font: { size: 12 } } } } }
+  });
+}
+
+// Tab 13 — FII DII
+const fdCtx = document.getElementById('fiiDIIChart');
+if (fdCtx) {
+  new Chart(fdCtx, {
+    type: 'line',
+    data: {
+      labels: ['Jun 23','Sep 23','Dec 23','Mar 24','Jun 24','Sep 24','Dec 24','Mar 25','Jun 25','Sep 25','Dec 25','Mar 26'],
+      datasets: [
+        { label: 'FII %', data: [17.97,18.06,17.76,16.88,17.50,15.16,12.84,10.46,10.14,9.68,9.33,9.66], borderColor: '#1D4ED8', tension: 0.3, fill: false },
+        { label: 'DII %', data: [24.51,25.15,25.21,24.42,23.06,25.68,25.90,21.49,19.92,18.62,16.79,16.73], borderColor: '#16A34A', tension: 0.3, fill: false },
+        { label: 'Public %', data: [23.72,23.02,23.30,25.01,25.73,25.61,27.71,34.33,36.19,37.96,39.30,39.01], borderColor: '#D97706', tension: 0.3, fill: false }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 13 } } } }, scales: { y: { ticks: { font: { size: 12 } } } } }
+  });
+}
+</script>
+</body>
+</html>
